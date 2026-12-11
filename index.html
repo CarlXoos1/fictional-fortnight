@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Add any files, give each one a random new name, and save them individually or as a single ZIP. Everything runs in your browser, so your files never leave your device.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f3fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16121f" media="(prefers-color-scheme: dark)">
+<title>Random renamer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b9a6f7'/%3E%3Cpath d='M16 24h26l-7-7M48 40H22l7 7' fill='none' stroke='%232a1f52' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <header class="intro">
+    <h1>Random renamer</h1>
+    <p class="sub">Add any number of files, such as photos, documents, or anything else. Each one gets a random new name, and you can save them individually or all together as a ZIP. Your files never leave your device.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+      <section class="drop" id="drop" aria-label="Add files">
+        <svg class="drop-icon" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false"><path d="M24 33V13M15 21l9-9 9 9M10 36h28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="drop-title">Drag and drop files here</p>
+        <p class="drop-hint">or</p>
+        <input id="picker" type="file" multiple hidden>
+        <button class="primary" id="pick" type="button">Choose files</button>
+      </section>
+
+      <section class="opts" aria-label="Renaming options">
+        <label for="mode">Name style
+          <select id="mode">
+            <option value="alnum">Letters and numbers (a7k2m9xq)</option>
+            <option value="hex">Hexadecimal (3f9c1ab2)</option>
+            <option value="digits">Numbers only (48201935)</option>
+            <option value="words">Two words (amber-otter-482)</option>
+          </select>
+        </label>
+        <label for="len">Length (4–32)
+          <input id="len" type="number" min="4" max="32" value="10" inputmode="numeric">
+        </label>
+        <label for="prefix">Prefix (optional)
+          <input id="prefix" type="text" placeholder="e.g., trip_" autocomplete="off" maxlength="40">
+        </label>
+        <label for="zipname">ZIP file name
+          <input id="zipname" type="text" value="renamed-files" autocomplete="off" maxlength="80">
+        </label>
+        <label class="check" for="keepext"><input id="keepext" type="checkbox" checked><span>Keep file extensions (.jpg, .pdf)</span></label>
+      </section>
+    </aside>
+
+    <section class="results" aria-label="Files">
+      <div class="bar">
+        <span class="count" id="count">No files yet</span>
+        <div class="acts">
+          <button id="reroll" type="button" disabled>Randomize again</button>
+          <button id="clear" type="button" disabled>Clear all</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="progress" id="progress" hidden><span id="bar"></span></div>
+  <div class="dock-in">
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="acts">
+      <button id="cancel" type="button" hidden>Cancel</button>
+      <button id="each" type="button" disabled>Save each file</button>
+      <button class="primary" id="zip" type="button" disabled>Save as ZIP</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
