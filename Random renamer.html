@@ -1,0 +1,325 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Random renamer</title>
+<meta name="claude:search" content="A file tool where you drop any number of files (photos, documents, anything), give each a randomized new name, then save them one at a time or all together as a zip. Works in the browser, files never leave your device. Also known as batch file renamer or bulk rename tool.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:hsla(265,60%,96%,1);
+  --surface:hsla(0,0%,100%,1);
+  --fg:hsla(255,28%,24%,1);
+  --muted:hsla(255,14%,46%,1);
+  --line:hsla(262,45%,89%,1);
+  --accent:hsla(258,70%,80%,1);
+  --accent-fg:hsla(255,40%,20%,1);
+  --accent-soft:hsla(160,60%,91%,1);
+  --ring:hsla(258,55%,58%,1);
+  --warn:hsla(350,60%,44%,1);
+  --font-ui:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:hsla(256,20%,14%,1);
+  --surface:hsla(256,18%,19%,1);
+  --fg:hsla(260,40%,93%,1);
+  --muted:hsla(258,16%,72%,1);
+  --line:hsla(257,16%,29%,1);
+  --accent:hsla(258,65%,80%,1);
+  --accent-fg:hsla(256,40%,16%,1);
+  --accent-soft:hsla(256,26%,29%,1);
+  --ring:hsla(258,75%,82%,1);
+  --warn:hsla(350,75%,77%,1);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:hsla(256,20%,14%,1);
+  --surface:hsla(256,18%,19%,1);
+  --fg:hsla(260,40%,93%,1);
+  --muted:hsla(258,16%,72%,1);
+  --line:hsla(257,16%,29%,1);
+  --accent:hsla(258,65%,80%,1);
+  --accent-fg:hsla(256,40%,16%,1);
+  --accent-soft:hsla(256,26%,29%,1);
+  --ring:hsla(258,75%,82%,1);
+  --warn:hsla(350,75%,77%,1);
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.5;
+  padding-block:24px 160px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.7rem;line-height:1.15;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.drop{border:2px dashed var(--line);border-radius:14px;background:var(--surface);padding:28px 16px;text-align:center;
+  display:flex;flex-direction:column;gap:10px;align-items:center;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--ring);background:var(--accent-soft)}
+.drop p{margin:0;color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  padding:9px 14px;min-height:40px}
+button:hover:not(:disabled){border-color:var(--ring)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:16px}
+.opts label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;min-width:0}
+.opts input[type=text],.opts input[type=number],.opts select{font:inherit;font-size:.95rem;text-transform:none;letter-spacing:0;color:var(--fg);
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;min-width:0}
+.opts .check{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--fg);min-height:40px}
+.opts .check input{width:20px;height:20px;flex:none;accent-color:var(--ring)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.count{color:var(--muted);font-variant-numeric:tabular-nums}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}
+.row:first-child{border-top:0}
+.names{min-width:0;display:flex;flex-direction:column;gap:2px}
+.old{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.new{font-family:var(--font-mono);font-size:.92rem;font-weight:500;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{padding:6px 10px;min-height:36px;font-size:.85rem}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dock-in{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.status{min-height:1.4em;color:var(--muted);font-size:.9rem;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.status.err{color:var(--warn)}
+@media (prefers-reduced-motion:reduce){.drop{transition:none}}
+</style>
+
+<main>
+  <header>
+    <h1>Random renamer</h1>
+    <p class="sub">Ilagay ang kahit ilang file: litrato, dokumento, kahit ano. Bibigyan ng random na bagong pangalan ang bawat isa, tapos i-save nang isa-isa o lahat sa isang zip. Hindi umaalis ang mga file sa device mo.</p>
+  </header>
+
+  <section class="drop" id="drop" aria-label="Drop files here">
+    <p><strong>I-drag dito ang mga file</strong> o pumili mula sa device.</p>
+    <input id="picker" type="file" multiple hidden>
+    <button class="primary" id="pick" type="button">Pumili ng files</button>
+  </section>
+
+  <section class="opts" aria-label="Rename options">
+    <label for="mode">Uri ng pangalan
+      <select id="mode">
+        <option value="alnum">Letters + numbers (a7k2m9xq)</option>
+        <option value="hex">Hex (3f9c1ab2)</option>
+        <option value="digits">Numbers lang (48201935)</option>
+        <option value="words">Dalawang salita (amber-otter-482)</option>
+      </select>
+    </label>
+    <label for="len">Haba (4 hanggang 32)
+      <input id="len" type="number" min="4" max="32" value="10" inputmode="numeric">
+    </label>
+    <label for="prefix">Prefix (optional)
+      <input id="prefix" type="text" placeholder="hal. trip_" autocomplete="off" maxlength="40">
+    </label>
+    <label for="zipname">Pangalan ng zip
+      <input id="zipname" type="text" value="renamed-files" autocomplete="off" maxlength="80">
+    </label>
+    <label class="check" for="keepext"><input id="keepext" type="checkbox" checked> Panatilihin ang extension (.jpg, .pdf)</label>
+  </section>
+
+  <section>
+    <div class="bar">
+      <span class="count" id="count">Wala pang file</span>
+      <div class="acts">
+        <button id="reroll" type="button" disabled>I-randomize ulit</button>
+        <button id="clear" type="button" disabled>Burahin lahat</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <button class="primary" id="zip" type="button" disabled>I-save lahat bilang ZIP</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  var items=[];
+  var dl=null;
+  var busy=false;
+  var $=function(id){return document.getElementById(id)};
+  var ADJ=["amber","brisk","calm","dusty","eager","fuzzy","gentle","hazel","ivory","jolly","keen","lunar","mellow","nimble","olive","plush","quiet","rusty","sunny","tidy","umber","vivid","wild","zesty"];
+  var NOUN=["otter","falcon","maple","comet","pebble","lantern","meadow","harbor","cricket","willow","ember","tundra","orchid","canyon","sparrow","breeze","anchor","fern","glacier","marble","nectar","quartz","saddle","thistle"];
+
+  function rnd(n){
+    var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;
+    do{crypto.getRandomValues(a)}while(a[0]>=lim);
+    return a[0]%n;
+  }
+  function pick(s,n){var o="";for(var i=0;i<n;i++)o+=s.charAt(rnd(s.length));return o}
+  function getLen(){
+    var v=parseInt($("len").value,10);
+    if(isNaN(v))v=10;
+    return Math.min(32,Math.max(4,v));
+  }
+  function genBase(){
+    var mode=$("mode").value,len=getLen();
+    if(mode==="hex")return pick("0123456789abcdef",len);
+    if(mode==="digits")return pick("0123456789",len);
+    if(mode==="words")return ADJ[rnd(ADJ.length)]+"-"+NOUN[rnd(NOUN.length)]+"-"+pick("0123456789",3);
+    return pick("abcdefghijklmnopqrstuvwxyz0123456789",len);
+  }
+  function clean(s){return s.replace(/[\\\/:*?"<>|\u0000-\u001f]/g,"").replace(/\s+/g," ").trim()}
+  function splitExt(n){
+    var i=n.lastIndexOf(".");
+    return i>0&&i<n.length-1&&n.length-i<=12?n.slice(i):"";
+  }
+  function fmt(b){
+    if(b<1024)return b+" B";
+    if(b<1048576)return (b/1024).toFixed(1)+" KB";
+    if(b<1073741824)return (b/1048576).toFixed(1)+" MB";
+    return (b/1073741824).toFixed(2)+" GB";
+  }
+  function status(msg,err){var s=$("status");s.textContent=msg||"";s.className="status"+(err?" err":"")}
+
+  function assign(){
+    var used={},prefix=clean($("prefix").value),keep=$("keepext").checked;
+    items.forEach(function(it){
+      var name,tries=0;
+      do{name=prefix+genBase()+(keep?it.ext:"");tries++}while(used[name.toLowerCase()]&&tries<200);
+      if(used[name.toLowerCase()]){
+        var n=2,base=name;
+        while(used[(base+"-"+n).toLowerCase()])n++;
+        name=base+"-"+n;
+      }
+      used[name.toLowerCase()]=1;
+      it.name=name;
+    });
+  }
+
+  function syncButtons(){
+    var has=items.length>0;
+    $("reroll").disabled=!has||busy;
+    $("clear").disabled=!has||busy;
+    $("zip").disabled=!has||busy;
+  }
+
+  function render(){
+    var list=$("list");
+    list.textContent="";
+    var total=items.reduce(function(a,i){return a+i.file.size},0);
+    $("count").textContent=items.length?items.length+" file · "+fmt(total):"Wala pang file";
+    syncButtons();
+    if(!items.length){
+      var e=document.createElement("div");
+      e.className="empty";
+      e.textContent="Dito lalabas ang listahan ng mga file at ang bago nilang pangalan.";
+      list.appendChild(e);
+      return;
+    }
+    var frag=document.createDocumentFragment();
+    items.forEach(function(it){
+      var r=document.createElement("div");r.className="row";
+      var n=document.createElement("div");n.className="names";
+      var o=document.createElement("span");o.className="old";o.textContent=it.file.name;
+      var w=document.createElement("span");w.className="new";w.textContent=it.name;
+      var m=document.createElement("span");m.className="meta";m.textContent=fmt(it.file.size);
+      n.appendChild(o);n.appendChild(w);n.appendChild(m);
+      var a=document.createElement("div");a.className="acts";
+      var s=document.createElement("button");
+      s.type="button";s.textContent="I-save";s.setAttribute("aria-label","Save "+it.name);
+      s.addEventListener("click",function(){saveOne(it)});
+      var x=document.createElement("button");
+      x.type="button";x.textContent="Alisin";x.setAttribute("aria-label","Remove "+it.file.name);
+      x.addEventListener("click",function(){
+        var i=items.indexOf(it);
+        if(i>-1)items.splice(i,1);
+        render();
+      });
+      a.appendChild(s);a.appendChild(x);
+      r.appendChild(n);r.appendChild(a);
+      frag.appendChild(r);
+    });
+    list.appendChild(frag);
+  }
+
+  function addFiles(fl){
+    var arr=Array.prototype.slice.call(fl||[]);
+    if(!arr.length)return;
+    arr.forEach(function(f){items.push({file:f,ext:splitExt(f.name),name:""})});
+    assign();
+    render();
+    status(arr.length+" file ang naidagdag.");
+  }
+
+  function errMsg(e){
+    var c=e&&e.code;
+    if(c==="declined")return "Hindi na-save: tinanggihan ang prompt.";
+    if(c==="rejected_extension")return "Hindi pwedeng i-save nang mag-isa ang file type na ito. Gamitin ang ZIP.";
+    if(c==="rate_limited")return "May bukas pang prompt. Maghintay sandali at subukan ulit.";
+    if(c==="host_unavailable")return "Hindi makapag-save ng file ang app na ito. Buksan ang page sa browser.";
+    if(c==="bad_request")return "Hindi na-save ang file. Walang laman o hindi tanggap ang pangalan.";
+    if(c==="too_large")return "Masyadong malaki ang file.";
+    return "Hindi na-save ang file"+(c?" ("+c+")":"")+".";
+  }
+
+  function noDl(){status("Hindi available ang pag-save dito. Buksan ang page sa claude.ai.",true)}
+
+  async function saveOne(it){
+    if(!dl){noDl();return}
+    if(!it.file.size){status("Walang laman ang "+it.file.name+", hindi ito mase-save nang mag-isa. Isama ito sa ZIP.",true);return}
+    try{
+      await dl.save({filename:it.name,data:it.file});
+      status("Na-save: "+it.name);
+    }catch(e){status(errMsg(e),true)}
+  }
+
+  async function saveZip(){
+    if(!items.length||busy)return;
+    if(!dl){noDl();return}
+    if(!window.JSZip){status("Hindi na-load ang zip library. I-reload ang page.",true);return}
+    busy=true;syncButtons();
+    status("Ginagawa ang zip...");
+    try{
+      var z=new JSZip();
+      items.forEach(function(it){z.file(it.name,it.file)});
+      var blob=await z.generateAsync({type:"blob",compression:"STORE",streamFiles:true},function(m){
+        status("Ginagawa ang zip... "+Math.round(m.percent)+"%");
+      });
+      var zn=clean($("zipname").value)||"renamed-files";
+      await dl.save({filename:zn+".zip",data:blob});
+      status("Na-save ang "+zn+".zip ("+items.length+" file).");
+    }catch(e){status(errMsg(e),true)}
+    busy=false;syncButtons();
+  }
+
+  $("pick").addEventListener("click",function(){$("picker").click()});
+  $("picker").addEventListener("change",function(e){addFiles(e.target.files);e.target.value=""});
+  var d=$("drop");
+  ["dragenter","dragover"].forEach(function(t){
+    d.addEventListener(t,function(e){e.preventDefault();d.classList.add("over")});
+  });
+  ["dragleave","drop"].forEach(function(t){
+    d.addEventListener(t,function(e){e.preventDefault();d.classList.remove("over")});
+  });
+  d.addEventListener("drop",function(e){
+    if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files);
+  });
+  ["dragover","drop"].forEach(function(t){
+    window.addEventListener(t,function(e){e.preventDefault()});
+  });
+  $("reroll").addEventListener("click",function(){assign();render();status("Na-randomize ulit.")});
+  $("clear").addEventListener("click",function(){items=[];render();status("")});
+  $("zip").addEventListener("click",saveZip);
+  $("len").addEventListener("change",function(){$("len").value=getLen();if(items.length){assign();render()}});
+  ["mode","keepext"].forEach(function(id){
+    $(id).addEventListener("change",function(){if(items.length){assign();render()}});
+  });
+  $("prefix").addEventListener("input",function(){if(items.length){assign();render()}});
+
+  render();
+  (async function(){
+    try{dl=await claude.use("downloads")}catch(e){dl=null}
+    if(!dl)status("Gumagana ang pag-save kapag binuksan ang page sa claude.ai.");
+  })();
+})();
+</script>
+
+</body></html>
